@@ -1,0 +1,25 @@
+<%- include('../layouts/main', { title: 'Dashboard Admin' }) %>
+
+<div class="card p-3">
+  <h5>Panel de Administración</h5>
+  <table class="striped">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Email</th>
+        <th>Teléfono</th>
+        <th>Fecha registro</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% users.forEach(u => { %>
+        <tr>
+          <td><%= u.name %> <%= u.lastName %></td>
+          <td><%= u.email %></td>
+          <td><%= u.phoneNumber %></td>
+          <td><%= u.createdAt.toDateString() %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

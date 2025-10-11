@@ -1,0 +1,13 @@
+<%- include('../layouts/main', { title: 'Mi Perfil' }) %>
+
+<div class="card p-3">
+  <h5>Mi Cuenta</h5>
+  <ul class="collection">
+    <li class="collection-item">Nombre: <%= user.name %> <%= user.lastName %></li>
+    <li class="collection-item">Correo: <%= user.email %></li>
+    <li class="collection-item">Teléfono: <%= user.phoneNumber %></li>
+    <li class="collection-item">Fecha nacimiento: <%= user.birthdate.toDateString() %></li>
+    <li class="collection-item">Dirección: <%= user.address || "No registrada" %></li>
+  </ul>
+  <a href="/profile/edit" class="btn black">Editar</a>
+</div>

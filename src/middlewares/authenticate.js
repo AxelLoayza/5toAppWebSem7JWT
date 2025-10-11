@@ -1,20 +1,31 @@
 import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
+import Role from '../models/Role.js';
 
-export default function authenticate(req, res, next) {
-    try {
-        const header = req.headers.authorization;
+export default async function authenticate(req, res, next) {
+  const authHeader = req.headers.authorization || req.cookies.token;
+  const token = authHeader && authHeader.startsWith("Bearer ")
+    ? authHeader.split(" ")[1]
+    : authHeader;
 
-        if (!header || !header.startsWith('Bearer ')) 
-            return res.status(401).json({ message: 'No autorizado' });
+  if (!token) {
+    return res.status(401).render('errors/403', { title: 'Acceso Denegado', message: 'Token faltante' });
+  }
 
-        const token = header.split(' ')[1];
-        const payload = jwt.verify(token, process.env.JWT_SECRET);
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    console.log("🎟️ Token decodificado:", decoded);
 
-        req.userId = payload.sub;
-        req.userRoles = payload.roles || [];
-        next();
+    const user = await User.findById(decoded.sub).populate("roles");
+    req.user = {
+      id: user._id,
+      email: user.email,
+      roles: user.roles.map(r => r.name), // 👈 Esto es lo importante
+    };
 
-    } catch (err) {
-        return res.status(401).json({ message: 'Token no válido o caducado' });
-    }
+    next();
+  } catch (err) {
+    console.error("❌ Error de autenticación:", err.message);
+    return res.status(401).render('errors/403', { title: 'Acceso Denegado', message: 'Token inválido' });
+  }
 }
