@@ -61,7 +61,8 @@ class AuthService {
     const userRoles = user.roles.map(r => r.name);
 
     const token = jwt.sign(
-      { sub: user._id, roles: userRoles },
+      { sub: user._id, roles: userRoles ,     name: user.name,
+    email: user.email,},
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
     );
